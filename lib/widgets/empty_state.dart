@@ -20,25 +20,38 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
+    final text = context.text;
+    final colors = context.colors;
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
+        padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 48, color: AppColors.muted),
-            const SizedBox(height: 16),
-            Text(title, style: text.titleMedium, textAlign: TextAlign.center),
-            const SizedBox(height: 6),
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: colors.surfaceAlt,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Icon(icon, size: 28, color: colors.muted),
+            ),
+            const SizedBox(height: 20),
+            Text(title, style: text.titleLarge, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
             Text(
               message,
-              style: text.bodyMedium!.copyWith(color: AppColors.muted),
+              style: text.bodyMedium!.copyWith(color: colors.muted),
               textAlign: TextAlign.center,
             ),
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 20),
-              FilledButton.tonal(
+              const SizedBox(height: 24),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size(0, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                ),
                 onPressed: onAction,
                 child: Text(actionLabel!),
               ),

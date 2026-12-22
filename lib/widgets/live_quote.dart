@@ -8,10 +8,6 @@ import '../feed/quote.dart';
 import '../providers.dart';
 
 /// Rebuilds [builder] whenever [symbol] ticks, and only then.
-///
-/// This is how every live number in the app binds to the feed: the
-/// subscription is per symbol and lives exactly as long as the widget, so a
-/// row that is removed or scrolled away stops receiving updates.
 class QuoteBuilder extends ConsumerWidget {
   const QuoteBuilder({super.key, required this.symbol, required this.builder});
 
@@ -27,19 +23,21 @@ class QuoteBuilder extends ConsumerWidget {
   }
 }
 
-/// The LTP of [symbol], with a brief green (up) or red (down) flash behind
-/// it on every price change.
+/// The last traded price of [symbol], with a brief green or red wash
+/// behind it each time the price moves.
 class LivePrice extends ConsumerStatefulWidget {
   const LivePrice({
     super.key,
     required this.symbol,
     this.style,
-    this.showArrow = true,
+    this.currency = false,
   });
 
   final String symbol;
   final TextStyle? style;
-  final bool showArrow;
+
+  /// Prefix the price with the rupee sign.
+  final bool currency;
 
   @override
   ConsumerState<LivePrice> createState() => _LivePriceState();
@@ -49,7 +47,7 @@ class _LivePriceState extends ConsumerState<LivePrice>
     with SingleTickerProviderStateMixin {
   late final AnimationController _flash = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 450),
+    duration: const Duration(milliseconds: 500),
     value: 1,
   );
   late ValueListenable<Quote> _source;
@@ -65,7 +63,6 @@ class _LivePriceState extends ConsumerState<LivePrice>
   void didUpdateWidget(LivePrice oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.symbol != widget.symbol) {
-      // Never show another stock's price or flash under a new symbol.
       _source.removeListener(_onTick);
       _flash.value = 1;
       _bind();
@@ -94,46 +91,40 @@ class _LivePriceState extends ConsumerState<LivePrice>
 
   @override
   Widget build(BuildContext context) {
-    final direction = _quote.direction;
-    final color = switch (direction) {
-      TickDirection.up => AppColors.up,
-      TickDirection.down => AppColors.down,
+    final colors = context.colors;
+    final color = switch (_quote.direction) {
+      TickDirection.up => colors.up,
+      TickDirection.down => colors.down,
       TickDirection.none => Colors.transparent,
     };
-    final style = (widget.style ?? Theme.of(context).textTheme.bodyLarge!)
-        .copyWith(fontFeatures: tabularFigures);
+    final style = (widget.style ?? context.text.titleSmall!).copyWith(
+      fontFeatures: tabularFigures,
+    );
     return AnimatedBuilder(
       animation: _flash,
       builder: (context, child) => DecoratedBox(
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.38 * (1 - _flash.value)),
-          borderRadius: BorderRadius.circular(4),
+          color: color.withValues(
+            alpha: 0.3 * (1 - Curves.easeOut.transform(_flash.value)),
+          ),
+          borderRadius: BorderRadius.circular(6),
         ),
         child: child,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (widget.showArrow)
-              Icon(
-                direction == TickDirection.down
-                    ? Icons.arrow_drop_down
-                    : Icons.arrow_drop_up,
-                size: (style.fontSize ?? 16) + 4,
-                color: color,
-                semanticLabel: direction.name,
-              ),
-            Text(_quote.ltp.format(), style: style),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        child: Text(
+          _quote.ltp.format(symbol: widget.currency),
+          style: style,
+          semanticsLabel:
+              '${_quote.ltp.format(symbol: true)}, ${_quote.direction.name}',
         ),
       ),
     );
   }
 }
 
-/// Day change of [symbol] as `+12.35 (+0.42%)`, coloured by sign.
+/// Day change of [symbol] as `+4.90 (+0.59%)`, coloured by sign.
 class LiveChange extends StatelessWidget {
   const LiveChange({super.key, required this.symbol, this.style});
 
@@ -142,14 +133,14 @@ class LiveChange extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = style ?? Theme.of(context).textTheme.bodySmall!;
+    final base = style ?? context.text.bodySmall!;
     return QuoteBuilder(
       symbol: symbol,
       builder: (context, quote) => Text(
         '${quote.change.format(sign: true)} '
         '(${formatBasisPoints(quote.changeBasisPoints)})',
         style: base.copyWith(
-          color: AppColors.forSign(quote.change.paise),
+          color: context.colors.forSign(quote.change.paise),
           fontFeatures: tabularFigures,
         ),
       ),
