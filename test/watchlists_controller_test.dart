@@ -51,6 +51,9 @@ void main() {
     expect(controller.validateName('   '), isNotNull);
     expect(controller.validateName('x' * 25), isNotNull);
     expect(controller.validateName('my watchlist'), isNotNull);
+    // Length is counted in visible characters, not UTF-16 units.
+    expect(controller.validateName('📈' * 13), isNull);
+    expect(controller.validateName('📈' * 25), isNotNull);
     // Renaming a list to its own name is fine.
     expect(controller.validateName('My Watchlist', excludingId: id), isNull);
 

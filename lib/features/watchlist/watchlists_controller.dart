@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/key_value_store.dart';
@@ -47,7 +48,8 @@ class WatchlistsController extends Notifier<WatchlistsState> {
   String? validateName(String name, {String? excludingId}) {
     final trimmed = name.trim();
     if (trimmed.isEmpty) return 'Enter a name';
-    if (trimmed.length > maxNameLength) {
+    // Graphemes, to agree with the text field's own length counter.
+    if (trimmed.characters.length > maxNameLength) {
       return 'Keep it under $maxNameLength characters';
     }
     final taken = state.lists.any(
