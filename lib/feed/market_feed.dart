@@ -148,7 +148,7 @@ class MockMarketFeed extends MarketFeed {
   List<int> _seedHistory(int open) {
     final walk = <int>[open];
     for (var i = 1; i < historyLength ~/ 2; i++) {
-      final step = (_random.nextDouble() - 0.5) * open * 0.0016;
+      final step = (_random.nextDouble() - 0.5) * open * 0.004;
       walk.add(_roundToTick(walk.last - step.round(), up: false));
     }
     return walk.reversed.toList(growable: false);
