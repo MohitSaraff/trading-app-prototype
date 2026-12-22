@@ -178,7 +178,7 @@ class _IndexCard extends StatelessWidget {
     final colors = context.colors;
     return RepaintBoundary(
       child: Container(
-        width: 148,
+        width: 164,
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
           color: colors.surface,
@@ -210,13 +210,18 @@ class _IndexCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Expanded(
-                      child: Text(
-                        level.format(),
-                        style: text.titleSmall!.copyWith(
-                          fontFeatures: tabularFigures,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.bottomLeft,
+                        child: Text(
+                          level.format(),
+                          style: text.titleSmall!.copyWith(
+                            fontFeatures: tabularFigures,
+                          ),
                         ),
                       ),
                     ),
+                    const SizedBox(width: 6),
                     Text(
                       formatBasisPoints(bps),
                       style: text.labelMedium!.copyWith(

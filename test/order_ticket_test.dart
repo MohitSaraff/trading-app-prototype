@@ -25,7 +25,11 @@ void main() {
 
   Future<void> openTicket(WidgetTester tester, String symbol) async {
     await openTab(tester, 'Market');
-    await tester.scrollUntilVisible(find.text(symbol), 200);
+    await tester.scrollUntilVisible(
+      find.text(symbol),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await Scrollable.ensureVisible(
       tester.element(find.text(symbol)),
       alignment: 0.5,

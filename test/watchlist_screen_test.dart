@@ -205,7 +205,7 @@ void main() {
     feed.setPrice('INFY', const Money(157000));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(flashColor().withValues(alpha: 1), AppColors.up);
+    expect(flashColor().withValues(alpha: 1), AppColors.light.up);
     expect(flashColor().a, greaterThan(0));
 
     await tester.pumpAndSettle();
@@ -214,7 +214,7 @@ void main() {
     feed.setPrice('INFY', const Money(156000));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 50));
-    expect(flashColor().withValues(alpha: 1), AppColors.down);
+    expect(flashColor().withValues(alpha: 1), AppColors.light.down);
     await tester.pumpAndSettle();
   });
 }

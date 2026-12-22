@@ -299,11 +299,5 @@ ThemeData buildAppTheme(Brightness brightness) {
       overlayColor: c.ink.withValues(alpha: 0.08),
       trackHeight: 4,
     ),
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-      },
-    ),
   );
 }

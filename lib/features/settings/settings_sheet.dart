@@ -151,9 +151,8 @@ class _FeedSettingsSheetState extends ConsumerState<FeedSettingsSheet> {
               ],
             ),
             SliderTheme(
-              data: SliderTheme.of(
-                context,
-              ).copyWith(padding: const EdgeInsets.symmetric(vertical: 12)),
+              data: SliderTheme.of(context)
+                  .copyWith(padding: const EdgeInsets.symmetric(vertical: 12)),
               child: Slider(
                 key: const Key('tick-rate-slider'),
                 min: 0,

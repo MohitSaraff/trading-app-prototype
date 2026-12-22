@@ -179,10 +179,14 @@ class _OrderRow extends StatelessWidget {
                 const SizedBox(height: 3),
                 Row(
                   children: [
-                    Text(
-                      '${formatQuantity(order.quantity)} × '
-                      '${order.price.format()}',
-                      style: muted,
+                    Flexible(
+                      child: Text(
+                        '${formatQuantity(order.quantity)} × '
+                        '${order.price.format()}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: muted,
+                      ),
                     ),
                     Text('  ·  ', style: muted),
                     Text(

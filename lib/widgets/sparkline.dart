@@ -10,7 +10,11 @@ import '../providers.dart';
 /// close and red below it. Redraws when the feed records a new sample
 /// (every couple of seconds), not on every tick.
 class Sparkline extends ConsumerWidget {
-  const Sparkline({super.key, required this.symbol, this.size = const Size(56, 26)});
+  const Sparkline({
+    super.key,
+    required this.symbol,
+    this.size = const Size(56, 26),
+  });
 
   final String symbol;
   final Size size;
@@ -108,11 +112,10 @@ class SeriesPainter extends CustomPainter {
       canvas.drawPath(
         area,
         Paint()
-          ..shader = ui.Gradient.linear(
-            Offset.zero,
-            Offset(0, size.height),
-            [color.withValues(alpha: 0.18), color.withValues(alpha: 0)],
-          ),
+          ..shader = ui.Gradient.linear(Offset.zero, Offset(0, size.height), [
+            color.withValues(alpha: 0.18),
+            color.withValues(alpha: 0),
+          ]),
       );
     }
 

@@ -189,7 +189,10 @@ class _Summary extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: colors.soft(pnlColor),
                   borderRadius: BorderRadius.circular(8),
@@ -318,8 +321,7 @@ class _AllocationBar extends StatelessWidget {
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '${slice.$1 == 'Others' ? 'Others' : slice.$1.toLowerCase().replaceFirstMapped(RegExp('^.'), (m) => m[0]!.toUpperCase())} '
-                    '${(slice.$2 * 100 / total).round()}%',
+                    '${slice.$1} ${(slice.$2 * 100 / total).round()}%',
                     style: context.text.labelSmall!.copyWith(
                       color: colors.muted,
                       letterSpacing: 0,
@@ -443,8 +445,7 @@ class _SortedHoldingsListState extends State<_SortedHoldingsList> {
       key: const PageStorageKey('holdings-list'),
       padding: const EdgeInsets.only(bottom: 16),
       itemCount: _order.length + offset,
-      separatorBuilder: (_, index) =>
-          index < offset
+      separatorBuilder: (_, index) => index < offset
           ? const SizedBox.shrink()
           : const Divider(indent: Gap.gutter, endIndent: Gap.gutter),
       itemBuilder: (context, index) {

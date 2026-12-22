@@ -4,15 +4,16 @@ import 'dart:math';
 /// are generated: deterministic per symbol, and always ending at the
 /// previous close so they join up with today's live prices.
 enum ChartRange {
-  day('1D', 0),
-  week('1W', 5),
-  month('1M', 22),
-  quarter('3M', 66),
-  year('1Y', 250);
+  day('1D', 0, 'today'),
+  week('1W', 5, 'past week'),
+  month('1M', 22, 'past month'),
+  quarter('3M', 66, 'past 3 months'),
+  year('1Y', 250, 'past year');
 
-  const ChartRange(this.label, this.sessions);
+  const ChartRange(this.label, this.sessions, this.caption);
 
   final String label;
+  final String caption;
 
   /// Trading sessions covered; zero means today's live samples.
   final int sessions;
