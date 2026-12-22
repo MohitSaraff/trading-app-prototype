@@ -157,13 +157,11 @@ class _Summary extends StatelessWidget {
         listenable: feed.batch,
         builder: (context, _) {
           var current = Money.zero;
-          var day = Money.zero;
           final values = <(String, int)>[];
           for (final holding in portfolio.holdings.values) {
             final quote = feed.quote(holding.symbol);
             final value = holding.valueAt(quote.ltp);
             current += value;
-            day += quote.change * holding.quantity;
             values.add((holding.symbol, value.paise));
           }
           final pnl = current - invested;
@@ -238,9 +236,8 @@ class _Summary extends StatelessWidget {
                   ),
                   Expanded(
                     child: _Stat(
-                      label: "Today's P&L",
-                      value: day.format(symbol: true, sign: true),
-                      color: colors.forSign(day.paise),
+                      label: 'Net worth',
+                      value: (current + portfolio.balance).format(symbol: true),
                     ),
                   ),
                   Expanded(
@@ -339,11 +336,10 @@ class _AllocationBar extends StatelessWidget {
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.label, required this.value, this.color});
+  const _Stat({required this.label, required this.value});
 
   final String label;
   final String value;
-  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -361,10 +357,7 @@ class _Stat extends StatelessWidget {
           alignment: Alignment.centerLeft,
           child: Text(
             value,
-            style: text.titleSmall!.copyWith(
-              color: color,
-              fontFeatures: tabularFigures,
-            ),
+            style: text.titleSmall!.copyWith(fontFeatures: tabularFigures),
           ),
         ),
       ],
