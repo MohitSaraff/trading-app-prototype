@@ -132,4 +132,27 @@ void main() {
     expect(find.text('Qty 10  ·  Avg 1,500.00'), findsOneWidget);
     expect(find.text('Qty 10  ·  Avg 400.00'), findsOneWidget);
   });
+
+  testWidgets('in landscape the summary scrolls away so rows stay reachable', (
+    tester,
+  ) async {
+    await seed(tester, InMemoryStore());
+    tester.view.physicalSize = const Size(2400, 900);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('ITC')),
+      100,
+      // The first is the vertical list; the sort chips scroll sideways.
+      scrollable: find
+          .descendant(
+            of: find.byKey(const PageStorageKey('holdings-list')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('summary-pnl')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

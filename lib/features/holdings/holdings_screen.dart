@@ -36,6 +36,8 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
     });
   }
 
+  static const double _minHeightForPinnedHeader = 420;
+
   @override
   Widget build(BuildContext context) {
     final portfolio = ref.watch(portfolioProvider);
@@ -54,7 +56,8 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
       );
     }
 
-    return Column(
+    final header = Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -90,15 +93,29 @@ class _HoldingsScreenState extends ConsumerState<HoldingsScreen> {
           ),
         ),
         const Divider(),
-        Expanded(
-          child: _SortedHoldingsList(
-            holdings: portfolio.holdings,
-            feed: feed,
-            field: _field,
-            descending: _descending,
-          ),
-        ),
       ],
+    );
+
+    // On short screens (phone landscape) a pinned summary would leave no
+    // room for rows, so it scrolls away with the list instead.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final pinHeader = constraints.maxHeight >= _minHeightForPinnedHeader;
+        final list = _SortedHoldingsList(
+          holdings: portfolio.holdings,
+          feed: feed,
+          field: _field,
+          descending: _descending,
+          header: pinHeader ? null : header,
+        );
+        if (!pinHeader) return list;
+        return Column(
+          children: [
+            header,
+            Expanded(child: list),
+          ],
+        );
+      },
     );
   }
 }
@@ -252,8 +269,11 @@ class _SortedHoldingsList extends StatefulWidget {
     required this.feed,
     required this.field,
     required this.descending,
+    this.header,
   });
 
+  /// Scrolls with the rows as the first item when set.
+  final Widget? header;
   final Map<String, Holding> holdings;
   final MarketFeed feed;
   final HoldingsSortField field;
@@ -304,12 +324,16 @@ class _SortedHoldingsListState extends State<_SortedHoldingsList> {
 
   @override
   Widget build(BuildContext context) {
+    final header = widget.header;
+    final offset = header == null ? 0 : 1;
     return ListView.separated(
       key: const PageStorageKey('holdings-list'),
-      itemCount: _order.length,
-      separatorBuilder: (_, _) => const Divider(indent: 16),
+      itemCount: _order.length + offset,
+      separatorBuilder: (_, index) =>
+          index < offset ? const SizedBox.shrink() : const Divider(indent: 16),
       itemBuilder: (context, index) {
-        final holding = widget.holdings[_order[index]]!;
+        if (index < offset) return header!;
+        final holding = widget.holdings[_order[index - offset]]!;
         return _HoldingRow(key: ValueKey(holding.symbol), holding: holding);
       },
     );

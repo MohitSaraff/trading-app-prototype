@@ -53,4 +53,4 @@ lib/
 
 ## Tests
 
-63 tests cover money arithmetic, the feed (rate, circuit limits, notification coalescing), order validation, portfolio accounting, watchlist persistence, and widget-level flows for each of the spec's scenarios.
+Tests cover money arithmetic, the feed (rate, circuit limits, notification coalescing), order validation, portfolio accounting, watchlist persistence, and widget-level flows for each of the spec's scenarios.
