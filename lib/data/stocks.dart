@@ -20,7 +20,7 @@ const List<Stock> kStocks = [
   Stock('HDFCBANK', 'HDFC Bank', Money(164230)),
   Stock('ICICIBANK', 'ICICI Bank', Money(112465)),
   Stock('SBIN', 'State Bank of India', Money(82510)),
-  Stock('ITC', 'ITC', Money(43685)),
+  Stock('ITC', 'ITC Limited', Money(43685)),
   Stock('LT', 'Larsen & Toubro', Money(356790)),
   Stock('BHARTIARTL', 'Bharti Airtel', Money(142355)),
   Stock('AXISBANK', 'Axis Bank', Money(117840)),

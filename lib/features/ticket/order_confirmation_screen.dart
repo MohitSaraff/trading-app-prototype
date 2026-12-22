@@ -142,12 +142,16 @@ class _Line extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: text.bodyMedium!.copyWith(color: AppColors.muted)),
-          Text(
-            value,
-            style: text.bodyMedium!.copyWith(
-              color: color,
-              fontFeatures: tabularFigures,
-              fontWeight: FontWeight.w600,
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: text.bodyMedium!.copyWith(
+                color: color,
+                fontFeatures: tabularFigures,
+                fontWeight: FontWeight.w600,
+              ),
             ),
           ),
         ],

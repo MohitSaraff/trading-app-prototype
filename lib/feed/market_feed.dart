@@ -152,6 +152,15 @@ class MockMarketFeed extends MarketFeed {
     if (anyChanged) _batch.fire();
   }
 
+  /// Forces [symbol] to [price] and notifies listeners, as a tick would.
+  @visibleForTesting
+  void setPrice(String symbol, Money price) {
+    _instruments[symbol]!
+      ..price = price.paise
+      ..publish();
+    _batch.fire();
+  }
+
   /// Moves [instrument] by one tick of a mean-reverting random walk.
   void _step(_Instrument instrument) {
     final close = instrument.stock.openingPrice.paise;

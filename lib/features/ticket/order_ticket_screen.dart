@@ -342,7 +342,10 @@ class _SummaryLine extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(label, style: text.bodyMedium!.copyWith(color: AppColors.muted)),
-          Text(value, style: valueStyle),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(value, style: valueStyle, textAlign: TextAlign.end),
+          ),
         ],
       ),
     );
