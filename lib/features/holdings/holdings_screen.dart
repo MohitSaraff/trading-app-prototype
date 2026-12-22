@@ -284,6 +284,7 @@ class _AllocationBar extends StatelessWidget {
           child: SizedBox(
             height: 8,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 for (final (index, slice) in slices.indexed) ...[
                   if (index > 0) const SizedBox(width: 2),
@@ -352,12 +353,15 @@ class _Stat extends StatelessWidget {
           style: text.bodySmall!.copyWith(color: context.colors.muted),
         ),
         const SizedBox(height: 3),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
-            value,
-            style: text.titleSmall!.copyWith(fontFeatures: tabularFigures),
+        Padding(
+          padding: const EdgeInsets.only(right: 12),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              value,
+              style: text.titleSmall!.copyWith(fontFeatures: tabularFigures),
+            ),
           ),
         ),
       ],
