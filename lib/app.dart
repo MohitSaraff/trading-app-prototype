@@ -44,6 +44,9 @@ class TradingApp extends ConsumerWidget {
       theme: buildAppTheme(Brightness.light),
       darkTheme: buildAppTheme(Brightness.dark),
       themeMode: ref.watch(themeModeProvider),
+      // Dense numeric rows stay legible up to 1.3x; beyond that they clip.
+      builder: (context, child) =>
+          MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child!),
       home: const HomeShell(),
     );
   }

@@ -43,6 +43,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color ink;
   final Color onInk;
 
+  /// Solid Buy/Sell fills, dark enough for white labels in both themes.
+  static const buyFill = Color(0xFF087F57);
+  static const sellFill = Color(0xFFC8323D);
+
   static const light = AppColors(
     background: Color(0xFFF6F5F2),
     surface: Color(0xFFFFFFFF),

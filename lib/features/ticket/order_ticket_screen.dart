@@ -93,10 +93,58 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
     final text = context.text;
     final colors = context.colors;
     final isBuy = _side == OrderSide.buy;
-    final sideColor = isBuy ? colors.up : colors.down;
+    final sideColor = isBuy ? AppColors.buyFill : AppColors.sellFill;
     final parsed = parseQuantity(_quantityController.text);
     final untouched = _quantityController.text.trim().isEmpty;
     final stock = kStocksBySymbol[symbol];
+
+    // On short viewports (landscape with the keyboard up) a pinned button
+    // would leave no room for the quantity, so it scrolls with the form.
+    final media = MediaQuery.of(context);
+    final compact = media.size.height - media.viewInsets.bottom < 480;
+    final submitBar = DecoratedBox(
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colors.outline)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Gap.gutter, 12, Gap.gutter, 12),
+        child: QuoteBuilder(
+          symbol: symbol,
+          builder: (context, quote) {
+            final quantity = parsed.quantity;
+            final canSubmit =
+                quantity != null &&
+                validateOrder(
+                      portfolio: portfolio,
+                      symbol: symbol,
+                      side: _side,
+                      quantity: quantity,
+                      price: quote.ltp,
+                    ) ==
+                    null;
+            return SizedBox(
+              width: double.infinity,
+              height: 54,
+              child: FilledButton(
+                key: const Key('submit-order'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: sideColor,
+                  foregroundColor: Colors.white,
+                  textStyle: text.titleMedium,
+                ),
+                onPressed: canSubmit ? () => _submit(quantity) : null,
+                child: Text(
+                  quantity == null
+                      ? '${_side.label} $symbol'
+                      : '${_side.label} '
+                            '${formatQuantity(quantity)} $symbol',
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text('${_side.label} $symbol')),
@@ -304,59 +352,11 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                           );
                         },
                       ),
+                      if (compact) ...[const SizedBox(height: 16), submitBar],
                     ],
                   ),
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: Border(top: BorderSide(color: colors.outline)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Gap.gutter,
-                      12,
-                      Gap.gutter,
-                      12,
-                    ),
-                    child: QuoteBuilder(
-                      symbol: symbol,
-                      builder: (context, quote) {
-                        final quantity = parsed.quantity;
-                        final canSubmit =
-                            quantity != null &&
-                            validateOrder(
-                                  portfolio: portfolio,
-                                  symbol: symbol,
-                                  side: _side,
-                                  quantity: quantity,
-                                  price: quote.ltp,
-                                ) ==
-                                null;
-                        return SizedBox(
-                          width: double.infinity,
-                          height: 54,
-                          child: FilledButton(
-                            key: const Key('submit-order'),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: sideColor,
-                              foregroundColor: Colors.white,
-                              textStyle: text.titleMedium,
-                            ),
-                            onPressed: canSubmit
-                                ? () => _submit(quantity)
-                                : null,
-                            child: Text(
-                              quantity == null
-                                  ? '${_side.label} $symbol'
-                                  : '${_side.label} '
-                                        '${formatQuantity(quantity)} $symbol',
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
+                if (!compact) submitBar,
               ],
             ),
           ),
@@ -460,7 +460,7 @@ class _SideToggle extends StatelessWidget {
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 decoration: BoxDecoration(
-                  color: isBuy ? colors.up : colors.down,
+                  color: isBuy ? AppColors.buyFill : AppColors.sellFill,
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),

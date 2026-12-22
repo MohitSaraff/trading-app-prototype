@@ -45,7 +45,12 @@ class QuoteRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(symbol, style: text.titleSmall),
+                    Text(
+                      symbol,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: text.titleSmall,
+                    ),
                     const SizedBox(height: 3),
                     Text(
                       kStocksBySymbol[symbol]?.name ?? '',
