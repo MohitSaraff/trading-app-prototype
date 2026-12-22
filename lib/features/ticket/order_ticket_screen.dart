@@ -215,12 +215,16 @@ class _OrderTicketScreenState extends ConsumerState<OrderTicketScreen> {
                                 hasError: error != null,
                                 onChanged: () =>
                                     setState(() => _submitError = null),
-                                onStep: (delta) => _setQuantity(
-                                  ((quantity ?? 0) + delta).clamp(
-                                    1,
-                                    maxOrderQuantity,
-                                  ),
-                                ),
+                                onStep: (delta) {
+                                  // Minus on a blank ticket stays blank.
+                                  if (quantity == null && delta < 0) return;
+                                  _setQuantity(
+                                    ((quantity ?? 0) + delta).clamp(
+                                      1,
+                                      maxOrderQuantity,
+                                    ),
+                                  );
+                                },
                                 onSubmitted: () {
                                   if (valid) _submit(quantity);
                                 },
@@ -462,32 +466,36 @@ class _SideToggle extends StatelessWidget {
               ),
             ),
           ),
-          Row(
-            children: [
-              for (final option in OrderSide.values)
-                Expanded(
-                  child: Semantics(
-                    button: true,
-                    selected: option == side,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () {
-                        if (option == side) return;
-                        HapticFeedback.selectionClick();
-                        onChanged(option);
-                      },
-                      child: Center(
-                        child: Text(
-                          option.label,
-                          style: context.text.labelLarge!.copyWith(
-                            color: option == side ? Colors.white : colors.muted,
+          Material(
+            type: MaterialType.transparency,
+            child: Row(
+              children: [
+                for (final option in OrderSide.values)
+                  Expanded(
+                    child: Semantics(
+                      selected: option == side,
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(10),
+                        onTap: () {
+                          if (option == side) return;
+                          HapticFeedback.selectionClick();
+                          onChanged(option);
+                        },
+                        child: Center(
+                          child: Text(
+                            option.label,
+                            style: context.text.labelLarge!.copyWith(
+                              color: option == side
+                                  ? Colors.white
+                                  : colors.muted,
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
