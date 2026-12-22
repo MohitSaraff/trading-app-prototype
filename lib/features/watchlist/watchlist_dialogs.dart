@@ -1,7 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:flutter/services.dart';
+
+import '../../core/theme.dart';
 import '../../data/stocks.dart';
+import '../market/market_screen.dart' show filterSymbols;
 import '../../widgets/quote_row.dart';
 import 'watchlist.dart';
 import 'watchlists_controller.dart';
@@ -69,7 +73,7 @@ class _NameDialogState extends ConsumerState<_NameDialog> {
         maxLength: WatchlistsController.maxNameLength,
         textCapitalization: TextCapitalization.words,
         decoration: InputDecoration(
-          labelText: 'Name',
+          hintText: 'Name',
           errorText: _error,
           errorMaxLines: 2,
         ),
@@ -107,6 +111,10 @@ Future<bool> confirmDeleteWatchlist(
           child: const Text('Cancel'),
         ),
         FilledButton(
+          style: FilledButton.styleFrom(
+            backgroundColor: context.colors.down,
+            foregroundColor: Colors.white,
+          ),
           onPressed: () => Navigator.pop(context, true),
           child: const Text('Delete'),
         ),
@@ -121,7 +129,7 @@ Future<void> showStockPicker(BuildContext context, Watchlist list) {
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    showDragHandle: true,
+    useSafeArea: true,
     builder: (_) => _StockPicker(list: list),
   );
 }
@@ -137,28 +145,38 @@ class _StockPicker extends ConsumerStatefulWidget {
 
 class _StockPickerState extends ConsumerState<_StockPicker> {
   late final Set<String> _selected = {...widget.list.symbols};
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+    final symbols = filterSymbols([
+      for (final stock in kStocks) stock.symbol,
+    ], _query);
     return DraggableScrollableSheet(
       expand: false,
-      initialChildSize: 0.75,
-      maxChildSize: 0.95,
+      initialChildSize: 0.85,
+      maxChildSize: 1,
       builder: (context, scrollController) => Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(Gap.gutter, 0, Gap.gutter, 14),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
-                    'Add stocks to ${widget.list.name}',
-                    style: Theme.of(context).textTheme.titleMedium,
+                    'Add to ${widget.list.name}',
+                    style: context.text.titleLarge,
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                const SizedBox(width: 12),
                 FilledButton(
                   key: const Key('picker-done'),
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                  ),
                   onPressed: () {
                     ref
                         .read(watchlistsProvider.notifier)
@@ -170,26 +188,49 @@ class _StockPickerState extends ConsumerState<_StockPicker> {
               ],
             ),
           ),
-          const Divider(),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Gap.gutter, 0, Gap.gutter, 8),
+            child: TextField(
+              textCapitalization: TextCapitalization.characters,
+              onChanged: (value) => setState(() => _query = value),
+              decoration: InputDecoration(
+                hintText: 'Search stocks',
+                prefixIcon: Icon(Icons.search, size: 20, color: colors.faint),
+              ),
+            ),
+          ),
           Expanded(
             child: ListView.builder(
               controller: scrollController,
-              itemCount: kStocks.length,
+              itemCount: symbols.length,
               itemBuilder: (context, index) {
-                final symbol = kStocks[index].symbol;
+                final symbol = symbols[index];
                 final selected = _selected.contains(symbol);
-                void toggle() => setState(
-                  () => selected
-                      ? _selected.remove(symbol)
-                      : _selected.add(symbol),
-                );
                 return QuoteRow(
                   key: ValueKey(symbol),
                   symbol: symbol,
-                  onTap: toggle,
-                  trailing: Checkbox(
-                    value: selected,
-                    onChanged: (_) => toggle(),
+                  showSparkline: false,
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(
+                      () => selected
+                          ? _selected.remove(symbol)
+                          : _selected.add(symbol),
+                    );
+                  },
+                  trailing: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, Gap.gutter, 0),
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 140),
+                      child: Icon(
+                        selected
+                            ? Icons.check_circle_rounded
+                            : Icons.add_circle_outline_rounded,
+                        key: ValueKey(selected),
+                        color: selected ? colors.up : colors.faint,
+                        semanticLabel: selected ? 'Added' : 'Not added',
+                      ),
+                    ),
                   ),
                 );
               },
