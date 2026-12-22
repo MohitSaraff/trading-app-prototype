@@ -202,6 +202,10 @@ class _StockPickerState extends ConsumerState<_StockPicker> {
           Expanded(
             child: ListView.builder(
               controller: scrollController,
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
               itemCount: symbols.length,
               itemBuilder: (context, index) {
                 final symbol = symbols[index];
