@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -204,7 +206,10 @@ class _StockPickerState extends ConsumerState<_StockPicker> {
               controller: scrollController,
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: EdgeInsets.only(
-                bottom: MediaQuery.viewInsetsOf(context).bottom,
+                bottom: max(
+                  MediaQuery.viewInsetsOf(context).bottom,
+                  MediaQuery.paddingOf(context).bottom,
+                ),
               ),
               itemCount: symbols.length,
               itemBuilder: (context, index) {
