@@ -1,3 +1,4 @@
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'data/key_value_store.dart';
@@ -24,3 +25,26 @@ final marketFeedProvider = Provider<MockMarketFeed>((ref) {
 });
 
 const tickRateStorageKey = 'settings.tickRate.v1';
+
+const themeModeStorageKey = 'settings.themeMode.v1';
+
+/// Light, dark, or follow the device. Remembered across restarts.
+final themeModeProvider = NotifierProvider<ThemeModeController, ThemeMode>(
+  ThemeModeController.new,
+);
+
+class ThemeModeController extends Notifier<ThemeMode> {
+  @override
+  ThemeMode build() {
+    final saved = ref.watch(keyValueStoreProvider).read(themeModeStorageKey);
+    return ThemeMode.values.firstWhere(
+      (mode) => mode.name == saved,
+      orElse: () => ThemeMode.system,
+    );
+  }
+
+  void select(ThemeMode mode) {
+    state = mode;
+    ref.read(keyValueStoreProvider).write(themeModeStorageKey, mode.name);
+  }
+}
