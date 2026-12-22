@@ -168,6 +168,10 @@ class _WatchlistBody extends ConsumerWidget {
               ..hideCurrentSnackBar()
               ..showSnackBar(
                 SnackBar(
+                  // Snack bars with an action stay up until dismissed
+                  // unless told otherwise.
+                  persist: false,
+                  duration: const Duration(seconds: 4),
                   content: Text('Removed $symbol from ${list.name}'),
                   action: SnackBarAction(
                     label: 'Undo',

@@ -82,8 +82,11 @@ class HomeShell extends ConsumerWidget {
       ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: tab.index,
-        onDestinationSelected: (index) =>
-            ref.read(homeTabProvider.notifier).select(HomeTab.values[index]),
+        onDestinationSelected: (index) {
+          // An "Undo" for one tab should not linger over another.
+          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+          ref.read(homeTabProvider.notifier).select(HomeTab.values[index]);
+        },
         destinations: [
           for (final tab in HomeTab.values)
             NavigationDestination(

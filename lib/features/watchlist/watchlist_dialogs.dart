@@ -68,7 +68,11 @@ class _NameDialogState extends ConsumerState<_NameDialog> {
         autofocus: true,
         maxLength: WatchlistsController.maxNameLength,
         textCapitalization: TextCapitalization.words,
-        decoration: InputDecoration(labelText: 'Name', errorText: _error),
+        decoration: InputDecoration(
+          labelText: 'Name',
+          errorText: _error,
+          errorMaxLines: 2,
+        ),
         onChanged: (_) {
           if (_error != null) setState(() => _error = null);
         },
