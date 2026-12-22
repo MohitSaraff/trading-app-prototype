@@ -16,6 +16,8 @@ Future<void> openOrderTicket(
   String symbol, {
   OrderSide side = OrderSide.buy,
 }) {
+  // A lingering "Undo" from the list must not cover the order button.
+  ScaffoldMessenger.of(context).hideCurrentSnackBar();
   return Navigator.of(context).push(
     MaterialPageRoute(
       builder: (_) => OrderTicketScreen(symbol: symbol, initialSide: side),
