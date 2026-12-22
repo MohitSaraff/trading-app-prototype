@@ -24,6 +24,30 @@ abstract class MarketFeed {
   bool has(String symbol);
 
   Listenable get batch;
+
+  /// Today's sampled prices for [symbol] in paise, oldest first, for charts.
+  /// The list is replaced, never mutated, when [historyRevision] changes.
+  List<int> historyOf(String symbol);
+
+  /// Bumps each time every symbol's history gains a sample.
+  ValueListenable<int> get historyRevision;
+
+  /// Session open, high, low and traded volume for [symbol].
+  DayStats statsOf(String symbol);
+}
+
+class DayStats {
+  const DayStats({
+    required this.open,
+    required this.high,
+    required this.low,
+    required this.volume,
+  });
+
+  final Money open;
+  final Money high;
+  final Money low;
+  final int volume;
 }
 
 /// A random-walk market simulator.
@@ -44,6 +68,7 @@ class MockMarketFeed extends MarketFeed {
       _instruments[stock.symbol] = _Instrument(
         stock,
         threshold: _random.nextDouble(),
+        history: _seedHistory(stock.openingPrice.paise),
       );
     }
   }
@@ -59,6 +84,12 @@ class MockMarketFeed extends MarketFeed {
   /// Prices stay within +/-10% of the previous close (circuit limits).
   static const int _circuitPercent = 10;
 
+  /// One chart sample per symbol every this much market time.
+  static const Duration historyInterval = Duration(seconds: 2);
+
+  /// Samples kept per symbol (four minutes at [historyInterval]).
+  static const int historyLength = 120;
+
   static const Duration _pumpInterval = Duration(milliseconds: 16);
 
   /// Longest gap a single pump will simulate; avoids a burst of catch-up
@@ -69,6 +100,8 @@ class MockMarketFeed extends MarketFeed {
   final Map<String, _Instrument> _instruments = {};
   final _BatchNotifier _batch = _BatchNotifier();
   final Stopwatch _clock = Stopwatch();
+  final ValueNotifier<int> _historyRevision = ValueNotifier(0);
+  Duration _sinceSample = Duration.zero;
 
   Timer? _timer;
   Duration _lastPump = Duration.zero;
@@ -92,6 +125,34 @@ class MockMarketFeed extends MarketFeed {
 
   @override
   Listenable get batch => _batch;
+
+  @override
+  ValueListenable<int> get historyRevision => _historyRevision;
+
+  @override
+  List<int> historyOf(String symbol) => _instruments[symbol]!.history;
+
+  @override
+  DayStats statsOf(String symbol) {
+    final instrument = _instruments[symbol]!;
+    return DayStats(
+      open: instrument.stock.openingPrice,
+      high: Money(instrument.high),
+      low: Money(instrument.low),
+      volume: instrument.volume,
+    );
+  }
+
+  /// A short pre-open walk that ends exactly at [open], so charts have a
+  /// shape from the first frame instead of a flat line.
+  List<int> _seedHistory(int open) {
+    final walk = <int>[open];
+    for (var i = 1; i < historyLength ~/ 2; i++) {
+      final step = (_random.nextDouble() - 0.5) * open * 0.0016;
+      walk.add(_roundToTick(walk.last - step.round(), up: false));
+    }
+    return walk.reversed.toList(growable: false);
+  }
 
   double get ticksPerSecond => _ticksPerSecond;
 
@@ -126,6 +187,7 @@ class MockMarketFeed extends MarketFeed {
       instrument.notifier.dispose();
     }
     _batch.dispose();
+    _historyRevision.dispose();
   }
 
   /// Simulates [elapsed] of market time. Called by the timer; exposed so
@@ -141,6 +203,8 @@ class MockMarketFeed extends MarketFeed {
         // Mean 1.0, so the average rate matches ticksPerSecond.
         instrument.threshold = 0.5 + _random.nextDouble();
         _step(instrument);
+        // Each trade is a small random lot.
+        instrument.volume += 1 + _random.nextInt(400);
         ticks++;
       }
       if (ticks > 0) {
@@ -150,6 +214,15 @@ class MockMarketFeed extends MarketFeed {
       }
     }
     if (anyChanged) _batch.fire();
+
+    _sinceSample += elapsed;
+    if (_sinceSample >= historyInterval) {
+      _sinceSample = Duration.zero;
+      for (final instrument in _instruments.values) {
+        instrument.sample(historyLength);
+      }
+      _historyRevision.value++;
+    }
   }
 
   /// Forces [symbol] to [price] and notifies listeners, as a tick would.
@@ -197,8 +270,10 @@ class MockMarketFeed extends MarketFeed {
 }
 
 class _Instrument {
-  _Instrument(this.stock, {required this.threshold})
+  _Instrument(this.stock, {required this.threshold, required this.history})
     : price = stock.openingPrice.paise,
+      high = stock.openingPrice.paise,
+      low = stock.openingPrice.paise,
       notifier = ValueNotifier(
         Quote(
           symbol: stock.symbol,
@@ -213,6 +288,16 @@ class _Instrument {
   /// Working price in paise; published to [notifier] once per pump.
   int price;
 
+  int high;
+  int low;
+  int volume = 0;
+  List<int> history;
+
+  void sample(int limit) {
+    final next = [...history, price];
+    history = next.length > limit ? next.sublist(next.length - limit) : next;
+  }
+
   /// Fractional ticks accumulated since the last emitted tick.
   double due = 0;
 
@@ -222,6 +307,8 @@ class _Instrument {
   void publish() {
     final previous = notifier.value;
     final delta = price - previous.ltp.paise;
+    if (price > high) high = price;
+    if (price < low) low = price;
     notifier.value = Quote(
       symbol: stock.symbol,
       ltp: Money(price),
